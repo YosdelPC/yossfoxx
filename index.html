@@ -10,6 +10,9 @@
   <meta property="og:description" content="Catálogo de juegos para PS4: 179 juegos con precios en CUP. Pide por WhatsApp al 52390321." />
   <meta property="og:image" content="https://yosdelpc.github.io/yossfoxx/imagenes/fondos/fondo.webp" />
   <link rel="icon" type="image/png" href="https://yosdelpc.github.io/yossfoxx/imagenes/icon/favicon.png" />
+  <link rel="manifest" href="/yossfoxx/manifest.webmanifest" />
+  <meta name="theme-color" content="#080d0e" />
+  <link rel="apple-touch-icon" href="/yossfoxx/imagenes/icon/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Manrope:wght@400;700&display=swap" />
@@ -3100,6 +3103,44 @@
       overlay.addEventListener('click', function (event) { if (event.target === overlay) closeVideo(); });
       document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') closeVideo();
+      });
+    })();
+  </script>
+  <script>
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      var hadController = !!navigator.serviceWorker.controller;
+      var refreshing = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        // Al tomar el control un worker nuevo, recargar UNA sola vez y solo
+        // si ya habia un worker anterior (nunca en la primera instalacion).
+        if (!hadController || refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+      function checkUpdate(reg) {
+        if (reg && reg.update) reg.update().catch(function () {});
+      }
+      function onReg(reg) {
+        checkUpdate(reg);
+        if (!reg) return;
+        reg.addEventListener('updatefound', function () {
+          var worker = reg.installing;
+          if (!worker) return;
+          worker.addEventListener('statechange', function () {
+            if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+              if (worker.postMessage) worker.postMessage({ type: 'SKIP_WAITING' });
+            }
+          });
+        });
+      }
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('/yossfoxx/sw.js').then(onReg).catch(function () {});
+      });
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          navigator.serviceWorker.getRegistration().then(checkUpdate).catch(function () {});
+        }
       });
     })();
   </script>
